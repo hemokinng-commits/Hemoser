@@ -1,0 +1,10 @@
+{
+  "name": "Remix TruckAid Global",
+  "description": "Global 24/7 roadside assistance platform exclusively for heavy trucks and trailers, featuring bilingual RTL/LTR support, live simulated dispatch tracking, and a workshop operations dashboard.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

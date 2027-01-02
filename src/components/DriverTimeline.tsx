@@ -231,6 +231,27 @@ export const DriverTimeline: React.FC<DriverTimelineProps> = ({
               </div>
             )}
 
+            {req.partInspection && (
+              <div className="bg-[#0F172A] border border-amber-700/60 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                {req.partInspection.snapshotDataUrl && (
+                  <img
+                    src={req.partInspection.snapshotDataUrl}
+                    alt={`لقطة 3D للقطعة ${req.partInspection.partNameAr}`}
+                    className="h-20 w-28 object-cover rounded-lg border border-slate-700 shrink-0"
+                  />
+                )}
+                <div className="space-y-1 text-xs">
+                  <div className="font-extrabold text-[#F59E0B]">
+                    القطعة المفحوصة 3D: {req.partInspection.partNameAr}
+                  </div>
+                  <div className="text-slate-300">
+                    {req.partInspection.partCode} · موضع العطل:{' '}
+                    <strong className="text-white">{req.partInspection.damagedZoneLabelAr}</strong>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-800 pt-3">
               <span>{req.description}</span>
               {req.vehicleInfo && <span>المركبة: {req.vehicleInfo}</span>}

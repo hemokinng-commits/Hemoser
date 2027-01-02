@@ -201,15 +201,34 @@ export const DispatcherInbox: React.FC<DispatcherInboxProps> = ({
                 </div>
 
                 <p className="text-xs text-slate-300 leading-relaxed">{req.description}</p>
+                {req.partInspection && (
+                  <div className="bg-[#0F172A] border border-amber-700/60 rounded-xl p-3 space-y-1 text-xs">
+                    <div className="font-extrabold text-[#F59E0B]">
+                      تقرير قطعة 3D: {req.partInspection.partNameAr} ({req.partInspection.partCode})
+                    </div>
+                    <div className="text-slate-300">
+                      موضع العطل: <strong className="text-white">{req.partInspection.damagedZoneLabelAr}</strong>
+                      {' · '}
+                      الخطورة:{' '}
+                      <strong className={req.partInspection.severity === 'critical' ? 'text-red-400' : 'text-amber-300'}>
+                        {req.partInspection.severity === 'critical'
+                          ? 'طارئ جداً'
+                          : req.partInspection.severity === 'replace'
+                          ? 'استبدال'
+                          : 'فحص بسيط'}
+                      </strong>
+                    </div>
+                  </div>
+                )}
                 {req.vehicleInfo && (
                   <div className="text-xs text-slate-400">بيانات المركبة: <span className="text-slate-200 font-bold">{req.vehicleInfo}</span></div>
                 )}
 
-                {req.photoDataUrl && (
+                {(req.photoDataUrl || req.partInspection?.snapshotDataUrl) && (
                   <img
-                    src={req.photoDataUrl}
-                    alt="صورة العطل"
-                    className="h-32 w-full object-cover rounded-xl border border-slate-700"
+                    src={req.photoDataUrl || req.partInspection?.snapshotDataUrl || ''}
+                    alt={req.partInspection ? `لقطة 3D للقطعة ${req.partInspection.partNameAr}` : 'صورة العطل'}
+                    className="h-36 w-full object-cover rounded-xl border border-slate-700"
                   />
                 )}
 

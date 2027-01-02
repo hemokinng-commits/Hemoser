@@ -14,9 +14,15 @@ import {
 } from 'lucide-react';
 import { formatDialablePhone } from '../lib/geo';
 import {
+  formatPartInspectionSummary,
+  mapPartToServiceType,
+  SEVERITY_LABELS,
+} from '../lib/truckParts';
+import {
   SERVICE_TYPE_LABELS,
   type CreateRequestInput,
   type DriverLocation,
+  type PartInspectionAttachment,
   type ServiceType,
 } from '../types';
 
@@ -24,6 +30,8 @@ interface RoadsideRequestModalProps {
   open: boolean;
   driverLocation: DriverLocation | null;
   submitting: boolean;
+  initialPartInspection?: PartInspectionAttachment | null;
+  onClearPartInspection?: () => void;
   onClose: () => void;
   onSubmit: (input: CreateRequestInput) => Promise<void>;
 }
@@ -72,6 +80,8 @@ export const RoadsideRequestModal: React.FC<RoadsideRequestModalProps> = ({
   open,
   driverLocation,
   submitting,
+  initialPartInspection,
+  onClearPartInspection,
   onClose,
   onSubmit,
 }) => {
@@ -82,14 +92,26 @@ export const RoadsideRequestModal: React.FC<RoadsideRequestModalProps> = ({
   const [description, setDescription] = useState('');
   const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
   const [photoName, setPhotoName] = useState<string | null>(null);
+  const [partInspection, setPartInspection] = useState<PartInspectionAttachment | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (open) {
       setError(null);
+      if (initialPartInspection) {
+        setPartInspection(initialPartInspection);
+        setServiceType(mapPartToServiceType(initialPartInspection.partId));
+        setDescription(formatPartInspectionSummary(initialPartInspection));
+        if (initialPartInspection.snapshotDataUrl) {
+          setPhotoDataUrl(initialPartInspection.snapshotDataUrl);
+          setPhotoName(`${initialPartInspection.partCode}-3D.jpg`);
+        }
+      } else {
+        setPartInspection(null);
+      }
     }
-  }, [open]);
+  }, [open, initialPartInspection]);
 
   if (!open) return null;
 
@@ -135,11 +157,14 @@ export const RoadsideRequestModal: React.FC<RoadsideRequestModalProps> = ({
       description: description.trim() || `طلب مساعدة عاجل: ${SERVICE_TYPE_LABELS[serviceType]}`,
       vehicleInfo: vehicleInfo.trim() || undefined,
       photoDataUrl,
+      partInspection,
     });
 
     setDescription('');
     setPhotoDataUrl(null);
     setPhotoName(null);
+    setPartInspection(null);
+    onClearPartInspection?.();
   };
 
   return (
@@ -193,6 +218,32 @@ export const RoadsideRequestModal: React.FC<RoadsideRequestModalProps> = ({
               </div>
             )}
           </div>
+
+          {/* Attached 3D Part Inspection Summary */}
+          {partInspection && (
+            <div className="bg-[#0F172A] border border-[#F59E0B]/70 rounded-xl p-3.5 flex items-start justify-between gap-3">
+              <div className="space-y-1 text-xs">
+                <div className="font-extrabold text-[#F59E0B]">
+                  مرفق فحص قطعة 3D: {partInspection.partNameAr}
+                </div>
+                <div className="text-slate-300">
+                  الكود: <span className="font-mono">{partInspection.partCode}</span> · موضع العطل:{' '}
+                  <strong className="text-white">{partInspection.damagedZoneLabelAr}</strong> ·{' '}
+                  {SEVERITY_LABELS[partInspection.severity]}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setPartInspection(null);
+                  onClearPartInspection?.();
+                }}
+                className="text-[11px] text-red-300 hover:text-red-200 font-bold shrink-0"
+              >
+                إزالة
+              </button>
+            </div>
+          )}
 
           {/* Service type selection */}
           <div className="space-y-2">

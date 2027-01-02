@@ -15,7 +15,23 @@ export type RequestStatus =
 
 export type RadiusKm = 5 | 10 | 25 | 50;
 
-export type ActiveTab = 'nearby' | 'dispatcher' | 'driver_status';
+export type ActiveTab = 'nearby' | 'part_inspector' | 'dispatcher' | 'driver_status';
+
+export type PartSeverity = 'minor' | 'replace' | 'critical';
+
+export interface PartInspectionAttachment {
+  partId: string;
+  partNameAr: string;
+  partNameEn: string;
+  partCode: string;
+  categoryAr: string;
+  isCustomSearch?: boolean;
+  damagedZoneId: string;
+  damagedZoneLabelAr: string;
+  severity: PartSeverity;
+  notes?: string;
+  snapshotDataUrl?: string | null;
+}
 
 export type GeoStatus =
   | 'idle'
@@ -74,6 +90,7 @@ export interface RoadsideRequest {
   description: string;
   vehicleInfo?: string;
   photoDataUrl?: string | null;
+  partInspection?: PartInspectionAttachment | null;
   status: RequestStatus;
   createdAt: string;
   updatedAt?: string;
@@ -110,6 +127,7 @@ export interface CreateRequestInput {
   description: string;
   vehicleInfo?: string;
   photoDataUrl?: string | null;
+  partInspection?: PartInspectionAttachment | null;
 }
 
 export interface DispatcherNotificationPayload {

@@ -89,6 +89,17 @@ function mapDbRowToRequest(row: Record<string, unknown>): RoadsideRequest | null
     }
   }
 
+  let partInspection: RoadsideRequest['partInspection'] = null;
+  if (row.part_inspection && typeof row.part_inspection === 'object') {
+    partInspection = row.part_inspection as RoadsideRequest['partInspection'];
+  } else if (typeof row.part_inspection === 'string') {
+    try {
+      partInspection = JSON.parse(row.part_inspection) as RoadsideRequest['partInspection'];
+    } catch {
+      partInspection = null;
+    }
+  }
+
   return {
     id,
     driverName: String(row.driver_name || ''),
@@ -100,6 +111,7 @@ function mapDbRowToRequest(row: Record<string, unknown>): RoadsideRequest | null
     description: String(row.notes || row.description || ''),
     vehicleInfo: row.vehicle_info ? String(row.vehicle_info) : undefined,
     photoDataUrl: typeof row.photo_url === 'string' ? row.photo_url : null,
+    partInspection,
     status: statusMap[statusRaw] || 'new',
     createdAt: String(row.created_at || new Date().toISOString()),
     updatedAt: typeof row.updated_at === 'string' ? row.updated_at : undefined,
@@ -204,6 +216,7 @@ export async function createRoadsideRequest(
     description: input.description.trim(),
     vehicleInfo: input.vehicleInfo?.trim() || undefined,
     photoDataUrl: input.photoDataUrl || null,
+    partInspection: input.partInspection || null,
     status: 'new',
     createdAt: nowIso,
     updatedAt: nowIso,
@@ -235,6 +248,7 @@ export async function createRoadsideRequest(
         notes: request.description,
         vehicle_info: request.vehicleInfo || null,
         photo_url: request.photoDataUrl || null,
+        part_inspection: request.partInspection || null,
         distance_km: request.distanceKm ?? 0,
         eta_minutes: request.etaMinutes ?? 15,
         status: request.status,

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BellRing,
+  Box,
   CheckCircle2,
   Clock,
   Inbox,
@@ -21,6 +22,7 @@ import {
 import { DispatcherInbox } from './components/DispatcherInbox';
 import { DriverTimeline } from './components/DriverTimeline';
 import { LiveMap } from './components/LiveMap';
+import { PartInspector3D } from './components/PartInspector3D';
 import { RegisterWorkshopModal } from './components/RegisterWorkshopModal';
 import { RoadsideRequestModal } from './components/RoadsideRequestModal';
 import {
@@ -46,6 +48,7 @@ import {
   type DriverLocation,
   type GeoStatus,
   type GeocodedPlace,
+  type PartInspectionAttachment,
   type RadiusKm,
   type RequestStatus,
   type RoadsideRequest,
@@ -94,6 +97,8 @@ export default function App() {
   const [requestModalOpen, setRequestModalOpen] = useState(false);
   const [requestSubmitting, setRequestSubmitting] = useState(false);
   const [registerModalOpen, setRegisterModalOpen] = useState(false);
+  const [pendingPartInspection, setPendingPartInspection] =
+    useState<PartInspectionAttachment | null>(null);
 
   // Toast Feedback & Persistent Dispatcher Alert
   const [toast, setToast] = useState<string | null>(null);
@@ -317,7 +322,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveTab('nearby')}
-              className={`min-h-[40px] px-3.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 border transition-colors ${
+              className={`min-h-[40px] px-3.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 border transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === 'nearby'
                   ? 'bg-[#F59E0B] border-[#F59E0B] text-[#0F172A]'
                   : 'bg-[#1E293B] border-slate-700 text-slate-200 hover:border-slate-500'
@@ -325,6 +330,19 @@ export default function App() {
             >
               <MapPin className="w-4 h-4" />
               <span>الورش القريبة</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('part_inspector')}
+              className={`min-h-[40px] px-3.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 border transition-colors whitespace-nowrap shrink-0 ${
+                activeTab === 'part_inspector'
+                  ? 'bg-[#F59E0B] border-[#F59E0B] text-[#0F172A]'
+                  : 'bg-[#1E293B] border-slate-700 text-slate-200 hover:border-slate-500'
+              }`}
+            >
+              <Box className="w-4 h-4" />
+              <span>فحص القطعة 3D</span>
             </button>
 
             <button
@@ -427,7 +445,8 @@ export default function App() {
 
       {/* Main Content */}
       <main className="max-w-7xl w-full mx-auto px-4 py-5 flex-1 space-y-5 pb-24 sm:pb-8">
-        {/* Location Status & Prominent Request Assistance CTA */}
+        {/* Location Status & Prominent Request Assistance CTA (shown on Nearby tab) */}
+        {activeTab === 'nearby' && (
         <section className="bg-[#111827] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1.5 min-w-0">
@@ -575,6 +594,7 @@ export default function App() {
             <p className="text-xs font-bold text-red-300">{manualError}</p>
           )}
         </section>
+        )}
 
         {/* Active View */}
         {activeTab === 'nearby' && (
@@ -874,6 +894,17 @@ export default function App() {
           </div>
         )}
 
+        {activeTab === 'part_inspector' && (
+          <PartInspector3D
+            driverLocation={driverLocation}
+            nearestWorkshop={workshops[0] || null}
+            onSendToRoadside={(attachment) => {
+              setPendingPartInspection(attachment);
+              setRequestModalOpen(true);
+            }}
+          />
+        )}
+
         {activeTab === 'driver_status' && (
           <DriverTimeline
             requests={requests}
@@ -907,7 +938,11 @@ export default function App() {
         open={requestModalOpen}
         driverLocation={driverLocation}
         submitting={requestSubmitting}
-        onClose={() => setRequestModalOpen(false)}
+        initialPartInspection={pendingPartInspection}
+        onClearPartInspection={() => setPendingPartInspection(null)}
+        onClose={() => {
+          setRequestModalOpen(false);
+        }}
         onSubmit={handleCreateRequest}
       />
 
